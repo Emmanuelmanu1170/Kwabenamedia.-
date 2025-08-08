@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kwabenamedia - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background-color: #f4fff4;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background-color: #006400;
+      color: white;
+      padding: 20px 0;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .welcome {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      font-style: italic;
+    }
+
+    main {
+      padding: 40px 20px;
+      text-align: center;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 15px auto;
+      padding: 15px;
+      font-size: 18px;
+      background-color: #006400;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .btn:hover {
+      background-color: #004d00;
+    }
+
+    .fun-tip {
+      background: white;
+      padding: 20px;
+      margin-top: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    .fun-tip h3 {
+      color: #006400;
+      margin-top: 0;
+    }
+
+    #supportBox {
+      display: none;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    #supportBox a {
+      color: #006400;
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 20px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kwabenamedia Dashboard</h1>
+    <div id="welcome" class="welcome">Welcome!</div>
+  </header>
+
+  <main>
+    <button class="btn" onclick="window.location.href='order.html'">🛒 Place Order</button>
+    <button class="btn" onclick="logout()">🚪 Logout</button>
+    <button class="btn" onclick="toggleSupport()">📞 Support</button>
+
+    <div id="supportBox">
+      <p><strong>Email:</strong> <a href="mailto:kwabenaemma0554263293@gmail.com">kwabenaemma0554263293@gmail.com</a></p>
+      <p><strong>WhatsApp:</strong> <a href="https://wa.me/233554263293" target="_blank">+233 55 426 3293</a></p>
+      <p>We're here to help you grow faster than a viral meme! 💥</p>
+    </div>
+
+    <div class="fun-tip">
+      <h3>💡 Did You Know?</h3>
+      <p>Social proof (like followers & likes) makes people trust your brand faster than a university degree 😂.</p>
+    </div>
+
+    <div class="fun-tip">
+      <h3>🎯 Pro Tip</h3>
+      <p>Views bring visibility, but likes bring loyalty. Boost both for best results!</p>
+    </div>
+
+    <div class="fun-tip">
+      <h3>🤣 Just For Laughs</h3>
+      <p>Even your cat can become a social media influencer with our boost services 😹.</p>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2025 Kwabenamedia. All rights reserved.
+  </footer>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGoDeUIKI_aWPV-Ys6Swlw9YQNcVhn5dY",
+      authDomain: "kwabenamedia.firebaseapp.com",
+      projectId: "kwabenamedia",
+      storageBucket: "kwabenamedia.appspot.com",
+      messagingSenderId: "your_messaging_id",
+      appId: "your_app_id"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // ✅ Protect page: Redirect to login if not authenticated
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "login.html";
+      } else {
+        // Show user display name
+        const displayName = user.displayName || user.email;
+        document.getElementById('welcome').innerText = `Welcome, ${displayName}!`;
+      }
+    });
+
+    // ✅ Logout function
+    function logout() {
+      auth.signOut().then(() => {
+        window.location.href = "login.html";
+      }).catch(error => {
+        alert("Logout failed: " + error.message);
+      });
+    }
+
+    // ✅ Toggle support box
+    function toggleSupport() {
+      const box = document.getElementById('supportBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

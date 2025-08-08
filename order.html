@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kwabenamedia - Place Order</title>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e8f5e9;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #2e7d32;
+    }
+    form {
+      max-width: 500px;
+      margin: auto;
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    label {
+      display: block;
+      margin: 15px 0 5px;
+      font-weight: bold;
+    }
+    select, input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #1b5e20;
+    }
+    .history-btn {
+      background-color: #00796b;
+      margin-top: 15px;
+    }
+    .history-btn:hover {
+      background-color: #004d40;
+    }
+  </style>
+</head>
+<body>
+  <h1>Place Your Social Media Boost Order</h1>
+  <form id="orderForm">
+    <label for="platform">Select Service</label>
+    <select id="platform" required>
+      <option value="" disabled selected>Choose a service</option>
+      <option value="tiktok-followers" data-price="35">TikTok Followers (GHS 35)</option>
+      <option value="tiktok-likes" data-price="35">TikTok Likes (GHS 35)</option>
+      <option value="tiktok-views" data-price="22">TikTok Views (GHS 22)</option>
+      <option value="instagram-followers" data-price="40">Instagram Followers (GHS 40)</option>
+      <option value="instagram-likes" data-price="25">Instagram Likes (GHS 25)</option>
+      <option value="instagram-views" data-price="30">Instagram Views (GHS 30)</option>
+      <option value="youtube-views" data-price="40">YouTube Views (GHS 40)</option>
+      <option value="youtube-likes" data-price="25">YouTube Likes (GHS 25)</option>
+      <option value="youtube-subscribers" data-price="50">YouTube Subscribers (GHS 50)</option>
+      <option value="telegram-members" data-price="40">Telegram Members (GHS 40)</option>
+      <option value="telegram-reactions" data-price="24">Telegram Reactions (GHS 24)</option>
+      <option value="telegram-views" data-price="40">Telegram Views (GHS 40)</option>
+      <option value="facebook-followers" data-price="35">Facebook Followers (GHS 35)</option>
+      <option value="facebook-likes" data-price="35">Facebook Likes (GHS 35)</option>
+      <option value="facebook-views" data-price="22">Facebook Views (GHS 22)</option>
+      <option value="whatsapp-channel-members" data-price="100">WhatsApp Channel Members (GHS 100)</option>
+      <option value="linkedin-ai-growth" data-price="340">LinkedIn AI Growth (GHS 340)</option>
+    </select>
+
+    <label for="link">Enter Link</label>
+    <input type="text" id="link" placeholder="https://tiktok.com/@yourusername" required>
+
+    <label for="quantity">Quantity (Per 1000 Units)</label>
+    <input type="number" id="quantity" min="1" placeholder="e.g. 1 for 1000" required>
+
+    <label for="email">Your Email</label>
+    <input type="email" id="email" placeholder="Enter your email" required>
+
+    <label for="phone">Your Phone</label>
+    <input type="tel" id="phone" placeholder="Enter your phone" required>
+
+    <button type="submit">Pay with Paystack</button>
+    <button type="button" class="history-btn" onclick="window.location.href='order_history.html'">View Order History</button>
+  </form>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGoDeUIKI_aWPV-Ys6Swlw9YQNcVhn5dY",
+      authDomain: "your-app.firebaseapp.com",
+      projectId: "your-app",
+      storageBucket: "your-app.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdefghij"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const form = document.getElementById('orderForm');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const serviceSelect = document.getElementById('platform');
+      const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+      const pricePerUnit = parseFloat(selectedOption.getAttribute('data-price'));
+      const quantity = parseInt(document.getElementById('quantity').value);
+      const amount = pricePerUnit * quantity;
+
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const link = document.getElementById('link').value;
+      const serviceName = selectedOption.text;
+
+      const handler = PaystackPop.setup({
+        key: 'pk_live_ddbf47d168d6849ef29050ffc35c98a12e11e38b',
+        email: email,
+        amount: amount * 100,
+        currency: 'GHS',
+        ref: '' + Math.floor((Math.random() * 1000000000) + 1),
+        metadata: {
+          custom_fields: [
+            {
+              display_name: "Customer Phone",
+              variable_name: "customer_phone",
+              value: phone
+            },
+            {
+              display_name: "Service",
+              variable_name: "service_selected",
+              value: serviceName
+            },
+            {
+              display_name: "Link",
+              variable_name: "order_link",
+              value: link
+            }
+          ]
+        },
+        callback: function(response) {
+          alert('Payment successful! Reference: ' + response.reference);
+
+          db.collection("orders").add({
+            email: email,
+            phone: phone,
+            link: link,
+            service: serviceName,
+            quantity: quantity,
+            amount: amount,
+            reference: response.reference,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+          }).then(() => {
+            alert("Order saved successfully. You will be redirected shortly.");
+            window.location.href = "home.html";
+          }).catch(error => {
+            alert("Order save failed: " + error.message);
+          });
+        },
+        onClose: function() {
+          alert('Transaction was not completed, window closed.');
+        }
+      });
+      handler.openIframe();
+    });
+  </script>
+</body>
+</html>

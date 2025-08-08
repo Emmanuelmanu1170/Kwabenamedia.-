@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order History - Kwabenamedia</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f0fff0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #008000;
+      color: white;
+      padding: 15px 20px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .home-btn {
+      background-color: white;
+      color: #008000;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 128, 0, 0.15);
+      border: 1px solid #008000;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #e6ffe6;
+      color: #006400;
+    }
+
+    td {
+      color: #333;
+    }
+
+    .no-orders {
+      text-align: center;
+      padding: 40px 0;
+      color: #666;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>📜 Order History</h2>
+    <button class="home-btn" onclick="window.location.href='index.html'">🏠 Back to Home</button>
+  </div>
+
+  <div class="container">
+    <table id="orderTable">
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Service</th>
+          <th>Qty (x1000)</th>
+          <th>Price (GHS)</th>
+          <th>Link</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="orderBody"></tbody>
+    </table>
+    <div class="no-orders" id="noOrders" style="display: none;">You haven’t placed any orders yet.</div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGoDeUIKI_aWPV-Ys6Swlw9YQNcVhn5dY",
+      authDomain: "kwabenamedia.firebaseapp.com",
+      databaseURL: "https://kwabenamedia-default-rtdb.firebaseio.com",
+      projectId: "kwabenamedia",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    auth.onAuthStateChanged(user => {
+      if (!user) return window.location.href = 'login.html';
+
+      const userId = user.uid;
+      const orderRef = db.ref(`orders/${userId}`);
+
+      orderRef.once('value')
+        .then(snapshot => {
+          const orders = snapshot.val();
+          const tbody = document.getElementById("orderBody");
+          const noOrders = document.getElementById("noOrders");
+
+          if (!orders) {
+            noOrders.style.display = "block";
+            return;
+          }
+
+          Object.values(orders).forEach(order => {
+            const tr = document.createElement("tr");
+            const readableDate = new Date(order.createdAt).toLocaleString();
+
+            tr.innerHTML = `
+              <td>${order.platform}</td>
+              <td>${order.service}</td>
+              <td>${order.quantity}</td>
+              <td>GHS ${parseFloat(order.price).toFixed(2)}</td>
+              <td><a href="${order.link}" target="_blank">View</a></td>
+              <td>${readableDate}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error("Error fetching order history:", err);
+        });
+    });
+  </script>
+</body>
+</html>

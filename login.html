@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kwabenamedia Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eafae5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .login-container {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 128, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #006400;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      color: #006400;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background-color: #006400;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #004d00;
+    }
+
+    .link, #forgot-section {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .link a {
+      color: #006400;
+      text-decoration: none;
+    }
+
+    .link a:hover {
+      text-decoration: underline;
+    }
+
+    #forgot-section input {
+      margin-top: 10px;
+    }
+
+    .admin-nav-btn {
+      margin-top: 15px;
+      background-color: #333;
+      font-size: 14px;
+    }
+
+    .admin-nav-btn:hover {
+      background-color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <h2>🔐 Login</h2>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input type="email" id="email" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required />
+
+      <button type="submit">Login</button>
+    </form>
+
+    <div id="forgot-section">
+      <p><a href="#" id="forgotPasswordLink">Forgot Password?</a></p>
+      <div id="resetSection" style="display:none;">
+        <input type="email" id="resetEmail" placeholder="Enter your email" />
+        <button onclick="resetPassword()">Send Reset Link</button>
+      </div>
+    </div>
+
+    <div class="link">
+      <p>Don't have an account? <a href="register.html">Register</a></p>
+    </div>
+
+    <!-- ➕ New button to navigate to admin_login.html -->
+    <button class="admin-nav-btn" onclick="location.href='admin_login.html'">
+      🔒 Admin Login
+    </button>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGoDeUIKI_aWPV-Ys6Swlw9YQNcVhn5dY",
+      authDomain: "kwabenamedia.firebaseapp.com",
+      projectId: "kwabenamedia",
+      storageBucket: "kwabenamedia.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          if (email === "admin@gmail.com" && password === "Emmaemma11") {
+            window.location.href = "admin.html";
+          } else {
+            window.location.href = "index.html";
+          }
+        })
+        .catch((error) => {
+          alert("Login failed: " + error.message);
+        });
+    });
+
+    document.getElementById("forgotPasswordLink").addEventListener("click", () => {
+      document.getElementById("resetSection").style.display = "block";
+    });
+
+    window.resetPassword = function () {
+      const email = document.getElementById("resetEmail").value.trim();
+      if (!email) {
+        alert("Please enter your email");
+        return;
+      }
+
+      sendPasswordResetEmail(auth, email)
+        .then(() => {
+          alert("Password reset email sent!");
+        })
+        .catch((error) => {
+          alert("Error: " + error.message);
+        });
+    };
+  </script>
+</body>
+</html>

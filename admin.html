@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - Kwabenamedia</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- EmailJS -->
+  <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f7fff7;
+      color: #222;
+    }
+
+    header {
+      background-color: #006400;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #e60000;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background-color: #cc0000;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+      border: 1px solid #ddd;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: white;
+    }
+
+    canvas {
+      max-width: 100%;
+    }
+
+    input, textarea, button {
+      display: block;
+      margin-top: 10px;
+      padding: 8px;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #006400;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #004d00;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Kwabenamedia Admin Dashboard</h1>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="container">
+
+    <!-- Chart Section -->
+    <div class="section">
+      <h2>📊 Order Statistics</h2>
+      <canvas id="ordersChart"></canvas>
+    </div>
+
+    <!-- View Orders -->
+    <div class="section">
+      <h2>📦 View Orders</h2>
+      <div id="ordersList"></div>
+    </div>
+
+    <!-- Email Broadcast -->
+    <div class="section">
+      <h2>📧 Send Email to All Users</h2>
+      <textarea id="emailMessage" placeholder="Type your announcement here..." rows="5"></textarea>
+      <button onclick="sendEmails()">Send Email</button>
+    </div>
+  </div>
+
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGoDeUIKI_aWPV-Ys6Swlw9YQNcVhn5dY",
+      authDomain: "your-auth-domain",
+      projectId: "your-project-id",
+      storageBucket: "your-storage-bucket",
+      messagingSenderId: "your-sender-id",
+      appId: "your-app-id"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Initialize EmailJS with your public key
+    emailjs.init("ZT1r78lQuYN5tfrw3");
+
+    function logout() {
+      window.location.href = "admin_login.html";
+    }
+
+    const ordersList = document.getElementById("ordersList");
+    const chartCtx = document.getElementById("ordersChart").getContext('2d');
+    let chartInstance;
+
+    async function loadOrders() {
+      const snapshot = await db.collection("orders").get();
+      let html = "";
+      let platformCounts = {};
+
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        html += `
+          <div style="border:1px solid #ccc; padding:10px; margin-bottom:10px;">
+            <strong>${data.name}</strong> (${data.email})<br>
+            <strong>Platform:</strong> ${data.platform} <br>
+            <strong>Service:</strong> ${data.service} <br>
+            <strong>Quantity:</strong> ${data.quantity} <br>
+            <strong>Price:</strong> ${data.price} GHS<br>
+            <button onclick="deleteOrder('${doc.id}')">Delete</button>
+          </div>
+        `;
+
+        if (!platformCounts[data.platform]) platformCounts[data.platform] = 0;
+        platformCounts[data.platform]++;
+      });
+
+      ordersList.innerHTML = html;
+      updateChart(platformCounts);
+    }
+
+    function deleteOrder(id) {
+      db.collection("orders").doc(id).delete().then(() => loadOrders());
+    }
+
+    function updateChart(data) {
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(chartCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(data),
+          datasets: [{
+            label: 'Orders by Platform',
+            data: Object.values(data),
+            backgroundColor: 'rgba(0, 100, 0, 0.7)',
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+
+    async function sendEmails() {
+      const message = document.getElementById("emailMessage").value;
+      if (!message.trim()) {
+        alert("Please enter a message before sending.");
+        return;
+      }
+
+      const snapshot = await db.collection("users").get();
+
+      let sentCount = 0;
+
+      snapshot.forEach(doc => {
+        const user = doc.data();
+        if (user.email) {
+          emailjs.send("service_nly9bpr", "template_o620nrn", {
+            to_email: user.email,
+            message: message
+          }).then(() => {
+            sentCount++;
+            if (sentCount === snapshot.size) {
+              alert("Emails sent successfully to all users!");
+              document.getElementById("emailMessage").value = "";
+            }
+          }).catch(error => {
+            console.error("Email sending failed for", user.email, error);
+          });
+        }
+      });
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
